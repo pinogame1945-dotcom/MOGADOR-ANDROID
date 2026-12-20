@@ -1,0 +1,24 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BLEテスト</title><style>body{background:#17142b;color:#fff;font-family:sans-serif;padding:20px}button{font-size:20px;padding:14px 22px;border-radius:12px;border:0;background:#7a5fd0;color:#fff}pre{white-space:pre-wrap;word-break:break-all;background:#241e40;padding:12px;border-radius:10px}</style></head><body>
+<h2>Bluetoothテスト</h2><p>ボタンを押して、機器一覧が出たらハブミニっぽい名前のものを選んでねぇ。</p>
+<button id="b">スキャン開始</button><pre id="log">待機中</pre>
+<script>
+const log=document.getElementById('log');function p(s){log.textContent+=String(s)+'\n';fetch('/log',{method:'POST',body:'BLE '+String(s)}).catch(()=>{})}
+document.getElementById('b').onclick=async()=>{log.textContent='';
+ if(!navigator.bluetooth){p('Web Bluetooth非対応');return}
+ try{
+  if(navigator.bluetooth.requestLEScan){
+   p('LEスキャン開始');
+   const scan=await navigator.bluetooth.requestLEScan({acceptAllAdvertisements:true});
+   navigator.bluetooth.addEventListener('advertisementreceived',e=>{
+     let sd=[]; if(e.serviceData){e.serviceData.forEach((v,k)=>{sd.push(k+':'+[...new Uint8Array(v.buffer)].map(x=>x.toString(16).padStart(2,'0')).join(''))})}
+     let md=[]; if(e.manufacturerData){e.manufacturerData.forEach((v,k)=>{md.push(k+':'+[...new Uint8Array(v.buffer)].map(x=>x.toString(16).padStart(2,'0')).join(''))})}
+     p((e.device.name||'(名前なし)')+' rssi='+e.rssi+' svc='+(e.uuids||[]).join(',')+' sd='+sd.join('|')+' md='+md.join('|'));
+   });
+  }else{
+   p('requestDevice方式');
+   const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[0xfd3d,0x180a,0x180f]});
+   p('選択: '+(d.name||'(名前なし)'));
+  }
+ }catch(err){p('エラー: '+err.message)}
+};
+</script></body></html>

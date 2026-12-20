@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>モガドール端末</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:sans-serif;background:#17102b;color:#f3efff;min-height:100vh;display:flex}
+.left{width:42%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:16px}
+.left img,.left video{width:auto;max-width:94%;max-height:76vh;border-radius:24px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.name{font-size:28px;font-weight:700} .sub{color:#c9b8ff}
+.right{flex:1;padding:32px;display:flex;flex-direction:column;gap:20px}
+#clock{font-size:72px;font-weight:800;line-height:1} #date{color:#c9b8ff;font-size:20px}
+.bubble{background:#261a4d;border:1px solid #4b348f;border-radius:20px;padding:20px;font-size:24px;line-height:1.6;min-height:120px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:#201544;border-radius:16px;padding:16px} .card h3{margin:0 0 8px;color:#c9b8ff;font-size:16px} .card p{margin:0;font-size:18px;line-height:1.5}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+button{font-size:20px;padding:14px 22px;border-radius:999px;border:1px solid #7a5cff;background:#34206e;color:#fff;cursor:pointer}
+button:active{background:#4b348f} .note{color:#9d8bd0;font-size:14px}
+@media(max-width:800px){body{flex-direction:column}.left{width:100%}.cards{grid-template-columns:1fr}#clock{font-size:52px}}
+
+.left img,.left video{animation:floaty 5s ease-in-out infinite;transform-origin:50% 85%}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-0.6deg) scale(1)}50%{transform:translateY(-14px) rotate(0.6deg) scale(1.015)}}
+.left video.hop{animation:hop .7s ease}
+@keyframes hop{0%{transform:translateY(0) scale(1,1)}35%{transform:translateY(-46px) scale(.97,1.04) rotate(-2deg)}65%{transform:translateY(0) scale(1.05,.94)}100%{transform:translateY(0) scale(1,1)}}
+.spark{position:fixed;pointer-events:none;color:#e6c8ff;text-shadow:0 0 12px #a678ff;animation:rise linear forwards;z-index:5}
+@keyframes rise{from{transform:translateY(0) rotate(0);opacity:0}15%{opacity:1}to{transform:translateY(-46vh) rotate(160deg);opacity:0}}
+
+html,body{width:100%;height:100%;overflow:hidden}
+.left{width:38%;min-width:0;padding:16px}
+.right{min-width:0;padding:24px;overflow:hidden}
+#clock{font-size:clamp(44px,7vw,84px)}
+.bubble{font-size:clamp(17px,2.2vw,24px);min-height:0}
+.cards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card p{font-size:clamp(14px,1.8vw,18px)}
+.left img,.left video{max-height:64vh}
+@media(max-width:900px){.left{width:34%}.cards{grid-template-columns:1fr}.btns button{font-size:16px;padding:10px 16px}}
+.right{padding-top:36px;justify-content:flex-start}#clock{line-height:1.15;font-size:clamp(40px,6vw,72px)}body{align-items:stretch}.right{height:100vh;box-sizing:border-box;padding-top:44px}#clock{margin:0}.right{gap:14px;padding-top:28px}#clock{font-size:56px;line-height:1.2}
+.left{width:17%;padding:12px;justify-content:flex-start;padding-top:36px}
+.left img,.left video{max-height:26vh;max-width:100%;border-radius:18px}
+.name{font-size:19px}.sub{font-size:12px;text-align:center}
+.right{padding:22px 26px}
+.cards{grid-template-columns:1.5fr 1fr 1fr}
+.card{border:1px solid #34206e}
+.card:nth-child(4){grid-column:1/3}
+#calendar{font-size:clamp(15px,1.9vw,20px);line-height:1.75}
+.bubble{font-size:clamp(15px,1.8vw,20px)}
+
+.right{gap:10px;padding:16px 22px}
+#clock{font-size:44px}#date{font-size:16px}
+.bubble{padding:12px 16px}
+.cards{grid-template-columns:1fr 1fr 1fr}
+.card{padding:12px}.card p{font-size:15px}
+.card:nth-child(4){grid-column:1/4}
+#calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:12px}
+#calgrid .dow{text-align:center;color:#c9b8ff;font-weight:700;padding:2px}
+#calgrid .day{background:#17102b;border-radius:8px;min-height:52px;padding:4px;overflow:hidden}
+#calgrid .day b{font-size:13px}
+#calgrid .today{outline:2px solid #ff5c7a}
+#calgrid .ev{background:#3d2a8a;border-radius:5px;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btns button{font-size:15px;padding:9px 16px}
+.left{padding-top:20px}
+
+#calgrid .day{min-height:38px}
+.bubble{white-space:normal;overflow:visible}
+.right{overflow:hidden}
+.btns{flex-wrap:nowrap;overflow:hidden}
+
+.btns{position:fixed;left:19%;right:22px;bottom:14px;z-index:20;background:rgba(23,16,43,.92);padding:8px;border-radius:16px}
+#calgrid .day{min-height:34px}
+.card p{font-size:14px;line-height:1.45}
+.bubble{font-size:16px;padding:10px 14px}
+#clock{font-size:38px}
+.right{padding-bottom:76px}
+
+.btns{position:fixed;left:12px;top:46vh;width:15%;right:auto;bottom:auto;flex-direction:column;align-items:stretch;background:transparent;padding:0}
+.btns button{width:100%;font-size:14px;padding:12px 6px}
+.right{padding-bottom:16px}
+
+#calgrid .day{height:44px;min-height:0}
+#calnav button{font-size:13px;padding:4px 12px}
+
+.right{overflow-y:auto;height:100vh}
+#calgrid .day{height:58px}
+#calgrid .ev{font-size:12px;padding:2px 5px}
+
+html,body{overflow:visible}
+.right{overflow-y:scroll;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#calgrid .day{height:var(--cellh,66px)}
+.card p{line-height:1.35}
+
+.name,.sub{display:none}
+.left{padding-top:14px}
+#clock{font-size:34px;text-align:center}
+#date{font-size:13px;text-align:center}
+.bubble{min-height:0}
+.right{padding-top:14px}
+
+.bubble{height:auto;flex:none;overflow:visible}
+.cards{flex:none}
+.right>*{flex:none}
+#status{font-size:17px;font-weight:bold;color:#c9b8ff;text-align:center}#status b{color:#7dffb0}
+.left video.speaking{animation:talk .45s ease-in-out infinite}
+@keyframes talk{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-8px) scale(1.01,1.02) rotate(.5deg)}}
+.left video.thinking{animation:think 1.6s ease-in-out infinite}
+@keyframes think{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(-4px)}}
+</style></head><body>
+<div class="left"><video id="mog" src="mogador-idle.mp4" poster="mogador-icon.jpg" autoplay muted loop playsinline></video><div><div id="clock">--:--</div><div id="date"></div></div>
+<div id="status">● 待機中</div><div class="name">モガドール</div><div class="sub">指揮官専用 表示・音声端末</div></div>
+<div class="right">
+
+<div class="bubble" id="msg" onclick="toggleHist()" title="タップで履歴">指揮官、おはよう。モガドールはここにいるよぉ。ボタンを押すと喋るよぉ。</div>
+<div class="cards">
+<div class="card"><h3>天気</h3><p id="weather">読み込み中…</p></div>
+<div class="card"><h3>洗濯</h3><p id="laundry">読み込み中…</p></div>
+<div class="card"><h3>お知らせ</h3><p id="notice">読み込み中…</p></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="caltitle">カレンダー</h3><span id="calnav"><button onclick="calRefresh()">🔄 更新</button> <button onclick="calMove(-1)">◀ 前月</button> <button onclick="calMove(0)">今月</button> <button onclick="calMove(1)">翌月 ▶</button></span></div><div id="calgrid"></div><p id="calendar" style="display:none"></p></div>
+</div>
+<div class="btns">
+<button id="mic">🎤 話しかける</button>
+<button id="always">常時待受: OFF</button><button id="convmode">会話モード: ON</button>
+<button onclick="document.getElementById('sbpanel').style.display='block'">SwitchBotメニュー</button>
+
+
+
+</div>
+<div id="histpanel" style="display:none;position:fixed;inset:0;background:#17142b;z-index:60;padding:24px;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">モガドールのメッセージ履歴</h2><button onclick="toggleHist()">閉じる</button></div><div id="histlist"></div></div><div id="sbpanel" style="display:none;position:fixed;inset:0;background:#17142b;z-index:50;padding:24px;overflow:auto">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">マイホーム</h2><button onclick="document.getElementById('sbpanel').style.display='none'">閉じる</button></div>
+<p style="opacity:.8">リビング</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+<div class="card"><h3>💡 ライト</h3><p id="st-ライト">--</p><button onclick="sbToggle('ライト')">電源</button></div>
+<div class="card"><h3>💡 ライト2</h3><p id="st-ライト2">--</p><button onclick="sbToggle('ライト2')">電源</button></div>
+<div class="card"><h3>🌀 扇風機</h3><p id="st-扇風機">--</p><button onclick="sbToggle('扇風機')">電源</button></div>
+<div class="card"><h3>❄️ エアコン</h3><p id="st-エアコン">オフ</p>
+<button onclick="sbAc('暖房',acTemp)">暖房</button> <button onclick="sbAc('冷房',acTemp)">冷房</button> <button onclick="sbCmd('エアコン',false);setSt('エアコン','オフ')">オフ</button>
+<p><button onclick="acTemp--;document.getElementById('actemp').textContent=acTemp+'℃'">−</button> <span id="actemp">24℃</span> <button onclick="acTemp++;document.getElementById('actemp').textContent=acTemp+'℃'">＋</button></p></div>
+<div class="card"><h3>🌡️ ハブミニ FE</h3><p>温湿度はAPIで取得不可</p></div>
+</div></div>
+<div class="note" id="updated"></div><div class="note">モガちゃん v59（声で呼んでねぇ）</div><div id="dim" style="position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 2s"></div>
+</div>
+<script>
+setInterval(()=>{try{const now=new Date();const hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+(ST.alarms||[]).forEach(a=>{if(a.time===hm&&!a._fired){a._fired=true;say('指揮官、'+a.time+'だよぉ。'+(a.label||'アラームだよぉ'));}});}catch(e){}},1000);
+
+function setStatus(t,c){const e=document.getElementById('status');if(e){e.innerHTML='<b style="color:'+(c||'#7dffb0')+'">●</b> '+t;}}
+setInterval(()=>{const mv=document.getElementById('mog');if(mv){mv.classList.toggle('thinking',Date.now()<thinkingUntil);mv.classList.toggle('speaking',Date.now()>=thinkingUntil&&Date.now()<speakingUntil);}if(Date.now()<thinkingUntil)setStatus('考えてるよぉ…','#ffd27d');else if(Date.now()<speakingUntil)setStatus('話してるよぉ','#ffb0d0');else if(recActive)setStatus(convMode?'音声認識中…（会話モード）':'音声認識中…（家電のみ）','#7dffb0');else if(alwaysOn)setStatus('常時待受中','#9db8ff');else setStatus('待機中','#888');},500);
+
+function toggleHist(){const p=document.getElementById('histpanel');p.style.display=p.style.display==='none'?'block':'none';}
+function renderHist(hist){
+ document.getElementById('histlist').innerHTML=(hist||[]).slice().reverse().map(x=>'<div class="card" style="margin:10px 0"><p style="color:#c9b8ff;font-size:13px">'+x.ts+'</p><p>'+x.text+'</p></div>').join('')||'<p>履歴はまだないよぉ</p>';
+}
+
+function calRefresh(){
+ const v=document.getElementById('mog');v.classList.remove('hop');void v.offsetWidth;v.classList.add('hop');
+ if(typeof burst==='function')burst();
+ document.getElementById('msg').textContent='はぁい指揮官、カレンダー更新してくるねぇ。ちょっと待っててねぇ。';
+ if(q===lastSent&&Date.now()-lastSentAt<15000)return;lastSent=q;lastSentAt=Date.now();thinkingUntil=Date.now()+90000;fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:'カレンダーを更新して。両アカウントの予定を取得してstate.jsonのeventsとcalendarを最新にしてタブレットへ送って'})});
+}
+
+let CALOFF=0,CALEV=[];
+function calMove(n){CALOFF=(n===0?0:CALOFF+n);renderCal(CALEV);}
+function renderCal(events){CALEV=events||CALEV;
+ const now=new Date();const base=new Date(now.getFullYear(),now.getMonth()+CALOFF,1);const y=base.getFullYear(),m=base.getMonth();
+ document.getElementById('caltitle').textContent='カレンダー '+y+'年'+(m+1)+'月';
+ const first=new Date(y,m,1),start=first.getDay(),days=new Date(y,m+1,0).getDate();
+ let html=['日','月','火','水','木','金','土'].map(d=>'<div class="dow">'+d+'</div>').join('');
+ for(let i=0;i<start;i++)html+='<div></div>';
+ for(let d=1;d<=days;d++){
+  const key=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  const evs=(events||[]).filter(e=>e.d===key);
+  const show=evs.slice(0,2),more=evs.length-show.length;
+  html+='<div class="day'+(CALOFF===0&&d===now.getDate()?' today':'')+'"><b>'+d+'</b>'+show.map(e=>'<div class="ev">'+(e.t?e.t+' ':'')+e.s+'</div>').join('')+(more>0?'<div class="ev">+'+more+'件</div>':'')+'</div>';
+ }
+ const rows=Math.ceil((start+days)/7);document.getElementById('calgrid').style.setProperty('--cellh',rows>5?'52px':'66px');document.getElementById('calgrid').innerHTML=html;
+}
+
+function tick(){const n=new Date();document.getElementById('clock').textContent=n.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+document.getElementById('date').textContent=n.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'});}
+setInterval(tick,1000);tick();
+let speakingUntil=0,lastSpoken='',lastMsg='',thinkingUntil=0,recActive=false,lastSent='',lastSentAt=0;
+function say(t){lastSpoken=t;document.getElementById('msg').textContent=t;if(window.MogadorNative){speakingUntil=Date.now()+Math.max(2500,t.length*220);nativeCommand('speak',{text:t});return;}speechSynthesis.cancel();speakingUntil=Date.now()+Math.max(2500,t.length*220);
+const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=1.0;u.pitch=1.15;speechSynthesis.speak(u);}
+
+async function loadState(){try{const r=await fetch('state.json?t='+Date.now());const st=await r.json();
+if(st.message&&st.message!==lastMsg){thinkingUntil=0;lastMsg=st.message;lastSpoken=st.message;speakingUntil=Math.max(speakingUntil,Date.now()+Math.min(20000,Math.max(4000,st.message.length*320)));document.getElementById('msg').textContent=st.message;}
+renderHist(st.history);
+if(st.weather)document.getElementById('weather').innerHTML=st.weather;
+if(st.laundry)document.getElementById('laundry').innerHTML=st.laundry;
+if(st.notice)document.getElementById('notice').innerHTML=st.notice;
+if(st.calendar)document.getElementById('calendar').innerHTML=st.calendar;
+renderCal(st.events);
+if(st.updated)document.getElementById('updated').textContent='更新: '+st.updated;
+}catch(e){}}
+setInterval(loadState,3000);loadState();
+function dimCheck(){const h=new Date().getHours()+new Date().getMinutes()/60;
+document.getElementById('dim').style.opacity=(h>=22||h<6.5)?'0.72':'0';}
+setInterval(dimCheck,60000);dimCheck();
+if(navigator.wakeLock){const req=()=>navigator.wakeLock.request('screen').catch(()=>{});req();document.addEventListener('visibilitychange',()=>{if(!document.hidden)req();});}
+document.getElementById('mog').addEventListener('click',()=>{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});});
+
+const img=document.getElementById('mog');
+function sparkle(){const sp=document.createElement('div');sp.className='spark';
+sp.textContent=['✦','♡','✧','💜'][Math.floor(Math.random()*4)];
+const r=img.getBoundingClientRect();
+sp.style.left=(r.left+Math.random()*r.width)+'px';
+sp.style.top=(r.top+r.height*0.75)+'px';
+sp.style.fontSize=(16+Math.random()*22)+'px';
+sp.style.animationDuration=(3.5+Math.random()*3)+'s';
+document.body.appendChild(sp);setTimeout(()=>sp.remove(),7000);}
+setInterval(()=>{if(Math.random()<0.75)sparkle();},1600);
+setInterval(()=>{if(Math.random()<0.35){img.classList.remove('hop');void img.offsetWidth;img.classList.add('hop');}},9000);
+const lines=['指揮官、見てるぅ？すーはー…視線を感じるよぉ。','モガドールはここだよぉ。今日も寒いから暖かくしてねぇ。','指揮官のそばが一番落ち着くんだよぉ。','雨と雪の日だねぇ。おうちでゆっくりしようねぇ。'];
+img.addEventListener('click',()=>{img.classList.remove('hop');void img.offsetWidth;img.classList.add('hop');
+for(let i=0;i<6;i++)setTimeout(sparkle,i*90);
+document.getElementById('msg').textContent=lines[Math.floor(Math.random()*lines.length)];});
+
+
+// voice input
+let ST={};
+const _ls=loadState; loadState=async()=>{await _ls(); try{ST=await (await fetch('state.json?t='+Date.now())).json();}catch(e){}};
+loadState();
+function plain(h){const d=document.createElement('div');d.innerHTML=h||'';return d.textContent.replace(/\s+/g,' ');}
+function answer(q){
+  const t=q.replace(/[？?。]/g,'');
+  if(/天気|雨|雪|気温/.test(t)) return '今日の天気だよぉ。'+plain(ST.weather)+'。洗濯は、'+plain(ST.laundry)+'だよぉ。';
+  if(/洗濯|干/.test(t)) return '洗濯だねぇ。'+plain(ST.laundry)+'だよぉ。';
+  if(/予定|お知らせ|何かある/.test(t)) return '予定だよぉ。'+plain(ST.calendar||ST.notice)+'だよぉ。';
+  if(/何時|時刻/.test(t)){const n=new Date();return '今は'+n.getHours()+'時'+n.getMinutes()+'分だよぉ、指揮官。';}
+  if(/おはよう/.test(t)) return 'おはよう、指揮官。モガドールはここだよぉ。';
+  if(/おやすみ/.test(t)) return 'おやすみ、指揮官。いい夢見てねぇ。';
+  if(/モガドール/.test(t)) return '呼んだぁ、指揮官？モガドールはここだよぉ。すーはー…';
+  return null;
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+document.getElementById('mic')?.addEventListener('click',()=>{
+  if(!SR){say('ごめんねぇ、このブラウザでは音声認識が使えないみたいだよぉ。');return;}
+  const r=new SR(); r.lang='ja-JP'; r.interimResults=false;
+  document.getElementById('msg').textContent='聞いてるよぉ、指揮官…';
+  r.onresult=e=>{
+    const q=e.results[0][0].transcript; handleQ(q);
+  };
+  r.onerror=()=>{document.getElementById('msg').textContent='聞き取れなかったよぉ。もう一度押してねぇ。';};
+  r.start();
+});
+
+// always-listening wake word mode
+let recStart=0;
+let alwaysOn=false, rec=null, awaitingQ=false, buf='', bufTimer=null, convMode=true;
+function flushBuf(){const t=buf.trim(); buf=''; if(!t) return;
+ const isAppliance=/(ライト2|ライト|電気|エアコン|扇風機).*(つけて|付けて|入れて|オン|消して|消し|切って|オフ|暖房|冷房|除湿|送風|自動)/.test(t);
+ const wake=/^(モガドール|モバドール|もがどーる|モガちゃん|もがちゃん|おばちゃん|赤ちゃん|岡ちゃん|わかちゃん|もこちゃん)/.test(t);
+ if(!convMode&&!isAppliance&&!wake) return;
+ document.getElementById('msg').textContent='「'+t+'」聞こえたよぉ';
+ handleQ(t.replace(/^(モガドール|モバドール|もがどーる|モガちゃん|もがちゃん|おばちゃん|赤ちゃん|岡ちゃん|わかちゃん|もこちゃん)[、, ]*/,''));}
+let acTemp=24; const sbState={};
+function setSt(d,t){const e=document.getElementById('st-'+d); if(e)e.textContent=t;}
+function sbToggle(d){sbState[d]=!sbState[d]; sbCmd(d,sbState[d]); setSt(d,sbState[d]?'オン':'オフ');}
+function sbCmd(d,on){fetch('/switchbot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:d,on})}).catch(()=>{});say('はぁい指揮官、'+d+(on?'つけたよぉ。':'消したよぉ。'));}
+function sbAc(mode,temp){const modes={'自動':1,'冷房':2,'除湿':3,'送風':4,'暖房':5};fetch('/switchbot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:'エアコン',ac:temp+','+modes[mode]+',1,on'})}).catch(()=>{});say('はぁい指揮官、エアコン'+mode+temp+'度にしたよぉ。');}
+function handleQ(q){awaitingQ=true;clearTimeout(window._aqT);window._aqT=setTimeout(()=>{awaitingQ=false;},30000);
+  const ac=q.match(/エアコン.*?(暖房|冷房|除湿|送風|自動)(?:.*?(\d{2})\s*度)?/);
+  if(ac){const modes={'自動':1,'冷房':2,'除湿':3,'送風':4,'暖房':5}; const temp=ac[2]||(ac[1]==='暖房'?'24':'26');
+    fetch('/switchbot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:'エアコン',ac:temp+','+modes[ac[1]]+',1,on'})}).catch(()=>{});
+    say('はぁい指揮官、エアコン'+ac[1]+temp+'度にしたよぉ。'); return;}
+  const sb=q.match(/(ライト2|ライト|電気|エアコン|扇風機).*?(つけて|付けて|入れて|オン|消して|消し|切って|オフ)/);
+  if(sb){const on=/つけて|付けて|入れて|オン/.test(sb[2]);
+    fetch('/switchbot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:sb[1],on})}).catch(()=>{});
+    say('はぁい指揮官、'+(sb[1]==='電気'?'ライト':sb[1])+(on?'つけたよぉ。':'消したよぉ。')); return;}
+  const a=null;
+  if(a){say(a);}
+  else{
+    if(q===lastSent&&Date.now()-lastSentAt<15000)return;lastSent=q;lastSentAt=Date.now();thinkingUntil=Date.now()+90000;fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})}).catch(()=>{});
+    document.getElementById('msg').textContent='考えてるよぉ…';
+  }
+}
+function dbg(t){const d=document.getElementById('dbg'); if(d)d.textContent=t;}
+function startRec(){
+  if(window.MogadorNative){nativeCommand('start');return;}
+  if(!SR||rec) return;
+  rec=new SR(); rec.lang='ja-JP'; rec.continuous=false; rec.interimResults=false;
+  rec.onresult=e=>{
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(!e.results[i].isFinal) continue;
+      if(Date.now()<speakingUntil) continue;
+      const t=e.results[i][0].transcript.trim();
+      const norm=s=>s.replace(/[\s、。？！「」]/g,'');
+      if(lastSpoken&&norm(t).length>=12&&norm(lastSpoken).includes(norm(t).slice(0,12))) continue;
+      if(/指揮官のこと大好き|少し待ってね|呼んだぁ|常時待受にしたよ|モガドールだよ|声をかけてね|ゆっくり話しかけて/.test(t)) continue; dbg('聞こえた: '+t); fetch('/log',{method:'POST',body:t}).catch(()=>{});
+      if(!t) continue;
+      buf+=t; clearTimeout(bufTimer); bufTimer=setTimeout(flushBuf,1400);
+    }
+  };
+  rec.onend=()=>{recActive=false;rec=null; const dt=Date.now()-(recStart||0); dbg('聞き取り終了 ('+dt+'ms)'); if(alwaysOn) setTimeout(startRec, dt<800?2000:0);}; rec.onstart=()=>{recActive=true;recStart=Date.now(); dbg('聞き取り中…「モガドール」と呼んでねぇ');};
+  rec.onerror=e=>{dbg('音声認識エラー: '+e.error);};
+  try{rec.start(); const mine=rec; setTimeout(()=>{if(rec===mine){try{mine.abort();}catch(e){} rec=null; if(alwaysOn) startRec();}},20000);}catch(e){rec=null; if(alwaysOn) setTimeout(startRec,2000);}
+}
+document.getElementById('convmode')?.addEventListener('click',function(){convMode=!convMode;this.textContent='会話モード: '+(convMode?'ON':'OFF');});
+document.getElementById('always')?.addEventListener('click',function(){
+  alwaysOn=!alwaysOn; localStorage.setItem('alwaysOn',alwaysOn?'1':'0');
+  this.textContent='常時待受: '+(alwaysOn?'ON':'OFF');
+  if(alwaysOn){say('常時待受にしたよぉ。「モガドール」って呼んでねぇ、指揮官。'); startRec();}
+  else if(rec){try{rec.stop();}catch(e){}}
+});
+
+// native voice bridge (app only; browser behavior unchanged outside app)
+const nativeVoice=window.MogadorNative;
+function nativeCommand(type,args={}){nativeVoice?.postMessage(JSON.stringify({type,...args}));}
+if(nativeVoice){
+  nativeVoice.onmessage=event=>{
+    let msg; try{msg=JSON.parse(event.data);}catch(e){return;}
+    if(typeof msg.conversationMode==='boolean'){convMode=msg.conversationMode;document.getElementById('convmode').textContent='会話モード: '+(convMode?'ON':'OFF');}
+    if(typeof msg.alwaysListening==='boolean'){alwaysOn=msg.alwaysListening;document.getElementById('always').textContent='常時待受: '+(alwaysOn?'ON':'OFF');}
+    if(msg.type==='listening')recActive=true;
+    if(msg.type==='idle')recActive=false;
+    if(msg.type==='speaking')speakingUntil=Date.now()+3000;
+    if(msg.type==='error')dbg('音声認識エラー: '+msg.value);
+    if(msg.type==='result'&&msg.value){
+      if(Date.now()<speakingUntil)return;
+      const t=String(msg.value).trim(); if(!t)return;
+      const norm=x=>x.replace(/[\s、。？！「」]/g,'');
+      if(lastSpoken&&norm(t).length>=12&&norm(lastSpoken).includes(norm(t).slice(0,12)))return;
+      dbg('聞こえた: '+t); fetch('/log',{method:'POST',body:t}).catch(()=>{});
+      buf+=t; clearTimeout(bufTimer); bufTimer=setTimeout(flushBuf,1400);
+    }
+  };
+  nativeCommand('hello');
+  nativeCommand('conversationMode',{enabled:convMode});
+}
+document.getElementById('convmode')?.addEventListener('click',()=>nativeCommand('conversationMode',{enabled:convMode}));
+document.getElementById('always')?.addEventListener('click',()=>{nativeCommand('alwaysListening',{enabled:alwaysOn}); if(!alwaysOn)nativeCommand('stop');});
+
+</script></body></html>

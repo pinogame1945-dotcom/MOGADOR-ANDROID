@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SwitchBot連携</title><style>body{font-family:sans-serif;background:#17102b;color:#f3efff;padding:24px}input{width:100%;padding:14px;margin:8px 0 20px;border-radius:12px;border:1px solid #4b348f;background:#261a4d;color:#fff;font-size:16px}button{font-size:20px;padding:14px 28px;border-radius:999px;border:1px solid #7a5cff;background:#34206e;color:#fff}</style></head>
+<body><h2>SwitchBot連携</h2><p>トークンとシークレットはこのタブレットの中だけに保存されるよぉ。</p>
+<label>トークン</label><input id="tok" autocomplete="off">
+<label>シークレット</label><input id="sec" type="password" autocomplete="off">
+<button onclick="save()">保存する</button><p id="msg"></p>
+<script>async function save(){const r=await fetch('/save-switchbot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:tok.value.trim(),secret:sec.value.trim()})});msg.textContent=r.ok?'保存できたよぉ、指揮官。モガドールに声かけてねぇ。':'失敗したよぉ。';}</script>
+</body></html>
